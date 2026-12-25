@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- CLOUDBROTHERSTECH is a single-page app (index.html) — every section and
-       service page is reached via hash routing on this one real URL, not
-       separate HTML files. Only list URLs that actually resolve. -->
-  <url>
-    <loc>https://cloudbrotherstech.in/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://cloudbrotherstech.in/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/projects/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/about/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/contact/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/services/cloud-server-setup/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/services/vps-virtual-servers/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/services/ai-business-automation/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/services/website-app-development-digital-marketing/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/services/wedding-planning-invitations/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/services/physical-rac-servers/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/services/network-security/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/services/cctv-camera-installation/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/services/refurbished-computers-servers/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/services/new-office-setup/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/services/bpo-customer-support/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/services/manpower-supply/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://cloudbrotherstech.in/privacy/</loc><lastmod>2026-12-26</lastmod></url>
 </urlset>
