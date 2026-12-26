@@ -41,8 +41,9 @@
   }
 
   // ---------- hero: network of connected nodes ----------
-  const hero = document.querySelector('.page.active .hero');
+  const hero = document.querySelector('.page.active :is(.hero, main > section:first-child)');
   if(hero && !still){
+    hero.style.isolation = 'isolate';
     const canvas = document.createElement('canvas');
     canvas.id = 'net-canvas';
     canvas.setAttribute('aria-hidden', 'true');

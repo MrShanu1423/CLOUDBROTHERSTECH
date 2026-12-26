@@ -68,6 +68,9 @@
     transition: opacity .6s ease, visibility .6s ease;
   }
   #preloader.hide{ opacity:0; visibility:hidden; }
+  #preloader{ animation:bootOut .3s ease 2.5s forwards; }
+  @keyframes bootOut{ to{ opacity:0; visibility:hidden; } }
+  html:not(.js) #preloader{ display:none; }
   .boot-mark{
     font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:15px;
     letter-spacing:0.08em; color:var(--grey);
@@ -1287,4 +1290,19 @@ a:focus-visible,button:focus-visible{ outline:3px solid var(--violet); outline-o
 @media (max-width:880px){
   #page-back-btn{ top:calc(136px + var(--safe-t)); }
   .hero-visual{ order:0; }          /* headline and buttons first on phones */
+}
+
+/* desktop dropdowns work from the keyboard too */
+.nav-drop:focus-within .nav-drop-panel{ opacity:1; pointer-events:all; transform:translate(-50%,4px); }
+
+/* service and inner pages get the same sense of motion as home */
+.svc-detail-hero > div:last-child img,.svc-detail-hero .dash-mock{ animation:heroFloat 7s ease-in-out infinite; }
+.svc-feat-list li{ animation:fxUp .6s cubic-bezier(.22,1,.36,1) backwards; }
+.svc-feat-list li:nth-child(2){ animation-delay:.08s; }
+.svc-feat-list li:nth-child(3){ animation-delay:.16s; }
+.svc-feat-list li:nth-child(4){ animation-delay:.24s; }
+.svc-feat-list li:nth-child(5){ animation-delay:.32s; }
+.svc-feat-list li:nth-child(n+6){ animation-delay:.4s; }
+@media (prefers-reduced-motion:reduce){
+  .svc-detail-hero img,.svc-detail-hero .dash-mock,.svc-feat-list li{ animation:none !important; }
 }

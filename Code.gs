@@ -33,8 +33,8 @@
  *      - Execute as: Me
  *      - Who has access: Anyone
  *    Click Deploy, copy the Web App URL it gives you.
- * 5. In cloud.html, find SHEET_WEBHOOK_URL inside the CloudMitra <script>
- *    block and paste that URL in.
+ * 5. In _src/site.html, find SHEET_WEBHOOK_URL, paste that URL in and run
+ *    python3 _src/build.py
  * 6. Re-deploy (Deploy > Manage deployments > Edit > New version) any
  *    time you change this script, otherwise the live URL keeps running
  *    the old code.
@@ -64,6 +64,39 @@ const REVIEWS_HEADERS = [
 const RCOL = {
   TIMESTAMP: 1, NAME: 2, PHONE: 3, CITY: 4, SERVICE: 5, RATING: 6, REVIEW: 7
 };
+
+// New enquiries are emailed here. Leave '' to switch the email off.
+const NOTIFY_EMAIL = 'cloudbrotherstech@gmail.com';
+
+/** Run once from the editor after pasting a new version: it asks for the
+ *  permission to send mail and sends a test message. */
+function testNotification() {
+  notifyLead_({ name: 'Test', phone: '0000000000', service: 'Test', message: 'Notification works.' });
+}
+
+/** Text typed by a visitor must never run as a spreadsheet formula. */
+function clean_(value) {
+  const text = String(value == null ? '' : value).slice(0, 2000);
+  return /^[=+\-@\t\r]/.test(text) ? "'" + text : text;
+}
+
+/** A failed email must never lose the lead, so errors are only logged. */
+function notifyLead_(data) {
+  if (!NOTIFY_EMAIL) return;
+  try {
+    const labels = { name: 'Name', phone: 'Phone', email: 'Email', city: 'City',
+      service: 'Service', budget: 'Budget', time: 'Preferred time', message: 'Message' };
+    const body = Object.keys(labels)
+      .filter(function (k) { return data[k]; })
+      .map(function (k) { return labels[k] + ': ' + String(data[k]).slice(0, 2000); })
+      .join('\n');
+    MailApp.sendEmail(NOTIFY_EMAIL,
+      'New website enquiry: ' + String(data.name || '').slice(0, 60) + ' (' + String(data.service || '-').slice(0, 60) + ')',
+      body);
+  } catch (err) {
+    console.error(err);
+  }
+}
 
 /** Run this once manually to create/prepare both sheet tabs. */
 function setup() {
@@ -125,6 +158,10 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const data = JSON.parse(e.postData.contents);
     const now = data.timestamp || new Date().toISOString();
+    const raw = Object.assign({}, data);
+    Object.keys(data).forEach(function (k) {
+      if (typeof data[k] === 'string') data[k] = clean_(data[k]);
+    });
 
     if (data.type === 'review') {
       // 1) Append-only log — every review, every time, its own row.
@@ -171,15 +208,16 @@ function doPost(e) {
     } else {
       // Lead / customer (callback) submission — CRM sheet only.
       const customersSheet = ensureSheet_(ss, CUSTOMERS_SHEET_NAME, CUSTOMERS_HEADERS);
-      const existingRow = findRowByPhone_(customersSheet, data.phone);
+      const existingRow = findRowByPhone_(customersSheet, raw.phone);
       if (existingRow > 0) {
-        customersSheet.getRange(existingRow, COL.NAME).setValue(data.name || '');
-        customersSheet.getRange(existingRow, COL.EMAIL).setValue(data.email || '');
-        customersSheet.getRange(existingRow, COL.CITY).setValue(data.city || '');
-        customersSheet.getRange(existingRow, COL.SERVICE).setValue(data.service || '');
-        customersSheet.getRange(existingRow, COL.BUDGET).setValue(data.budget || '');
-        customersSheet.getRange(existingRow, COL.TIME).setValue(data.time || '');
-        customersSheet.getRange(existingRow, COL.MESSAGE).setValue(data.message || '');
+        // Returning customer: refresh the date so it shows as a new enquiry,
+        // and never blank out details they gave earlier.
+        const updates = [[COL.TIMESTAMP, now], [COL.NAME, data.name], [COL.EMAIL, data.email],
+          [COL.CITY, data.city], [COL.SERVICE, data.service], [COL.BUDGET, data.budget],
+          [COL.TIME, data.time], [COL.MESSAGE, data.message]];
+        updates.forEach(function (u) {
+          if (u[1]) customersSheet.getRange(existingRow, u[0]).setValue(u[1]);
+        });
       } else {
         const row = new Array(CUSTOMERS_HEADERS.length).fill('');
         row[COL.TIMESTAMP - 1] = now;
@@ -193,6 +231,7 @@ function doPost(e) {
         row[COL.MESSAGE - 1]   = data.message || '';
         customersSheet.appendRow(row);
       }
+      notifyLead_(raw);
     }
 
     return ContentService
