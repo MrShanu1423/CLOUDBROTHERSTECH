@@ -14,6 +14,7 @@ import json
 import re
 from pathlib import Path
 
+from art import ART
 from projects import PROJECTS as DETAILS
 
 SRC = Path(__file__).resolve().parent
@@ -128,6 +129,8 @@ def block(s, start):
 
 
 source = (SRC / "site.html").read_text(encoding="utf-8")
+for name, svg in ART.items():
+    source = source.replace("<!--ART:%s-->" % name, svg)
 css = re.search(r"<style>(.*?)</style>", source, re.S).group(1) + (SRC / "enhance.css").read_text(encoding="utf-8")
 body = source.split("<body>", 1)[1]
 script_at = body.index("<script>")
