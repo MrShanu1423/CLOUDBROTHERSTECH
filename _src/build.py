@@ -14,6 +14,8 @@ import json
 import re
 from pathlib import Path
 
+from projects import PROJECTS as DETAILS
+
 SRC = Path(__file__).resolve().parent
 OUT = SRC.parent
 SITE = "https://cloudbrotherstech.in"
@@ -157,6 +159,11 @@ for m in re.finditer(r'<div class="work-card ', grid):
     category, order = (found[0][1], found[0][2]) if found else ("web", None)
     card = card.replace('<div class="work-card ', '<div data-cat="%s" class="work-card ' % category, 1)
     card = card.replace(' style="min-height:150px;"', "")
+    detail = [p for p in DETAILS if p["match"].lower() in title.lower()]
+    if len(detail) != 1:
+        raise SystemExit("projects.py needs exactly one entry for: " + title)
+    more = '<span class="work-more" aria-hidden="true">Poori detail →</span><a class="card-link" href="/projects/%s/" aria-label="%s — details"></a>' % (detail[0]["slug"], html.escape(detail[0]["name"]))
+    card = card[:card.rindex("</div>")] + more + "</div>"
     cards.append(card)
     if order:
         featured[order] = card
@@ -176,7 +183,7 @@ featured_html = """<section id="featured">
 
 
 # ---------- shared blocks ----------
-def quote_form(selected=""):
+def quote_form(selected="", message=""):
     names = [v[1] for v in SERVICES.values()]
     options = "".join('<option%s>%s</option>' % (" selected" if n == selected else "", esc(n)) for n in names + ["Something else"])
     if not selected:
@@ -194,12 +201,12 @@ def quote_form(selected=""):
       <label>Mobile number<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" required maxlength="16" placeholder="10-digit number"></label>
       <label>Sheher<input name="city" autocomplete="address-level2" maxlength="60"></label>
       <label>Service<select name="service">%s</select></label>
-      <label class="full">Aapko kya chahiye?<textarea name="message" rows="3" maxlength="600"></textarea></label>
+      <label class="full">Aapko kya chahiye?<textarea name="message" rows="3" maxlength="600">%s</textarea></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button type="submit" class="cta-btn full">Request callback →</button>
       <p class="form-note full" role="status" aria-live="polite">Aapki details sirf callback ke liye use hongi. <a href="/privacy/">Privacy Policy</a></p>
     </form>
-  </div>""" % options
+  </div>""" % (options, esc(message))
 
 
 def faq_section(items):
@@ -357,6 +364,64 @@ render("/projects/", "Our Projects — Billing Apps, Automation & Dashboards | "
        "Real projects by CLOUDBROTHERSTECH: restaurant billing app, WhatsApp automation engine, GST billing CRM, Looker Studio dashboards, SantaPDFTools and more.",
        projects_page, [], crumbs=[home_crumb, ("Projects", "/projects/")])
 
+def project_page(i, p):
+    path = "/projects/%s/" % p["slug"]
+    cards_ = lambda items: "".join('<div class="svc-inc-card"><h3>%s</h3><p>%s</p></div>' % (esc(h), esc(t)) for h, t in items)
+    chips_ = lambda items: '<div class="svc-chip-row">%s</div>' % "".join('<span class="svc-chip">%s</span>' % esc(x) for x in items)
+    head_ = lambda eyebrow, h2: '<div class="section-head"><div class="eyebrow">%s</div><h2>%s</h2></div>' % (eyebrow, h2)
+    live = ""
+    if p.get("live"):
+        live = '<a class="cta-ghost" href="%s" target="_blank" rel="noopener">%s ↗</a>' % (esc(p["live"][0]), esc(p["live"][1]))
+    image = re.search(r'<div class="work-media">.*?</div>', next(c for c in cards if p["slug"] + "/" in c), re.S)
+    extra = ""
+    if p.get("result"):
+        extra += '<p class="proj-result"><b>Result:</b> %s</p>' % esc(p["result"])
+    if p.get("note"):
+        extra += '<p class="proj-note"><b>Dhyan dein:</b> %s</p>' % esc(p["note"])
+    near = "".join('<a class="rel-card" href="/projects/%s/"><span>%s</span><b aria-hidden="true">→</b></a>' % (q["slug"], esc(q["name"]))
+                   for q in [DETAILS[(i + n) % len(DETAILS)] for n in (1, 2, 3)])
+    body_ = """<div id="page-project" class="page">
+<main>
+  <section class="page-intro">
+    <div class="wrap proj-hero">
+      <div class="svc-breadcrumb"><a href="/">Home</a> / <a href="/projects/">Projects</a> / %s</div>
+      <div class="eyebrow">OUR PROJECT</div>
+      <h1>%s</h1>
+      <p class="proj-lead">%s</p>
+      %s
+      <div class="hero-ctas"><a class="cta-btn" href="#quote">Aisa system chahiye →</a>%s</div>
+      %s
+    </div>
+  </section>
+  <section>%s<p class="proj-text">%s</p>%s</section>
+  <section>%s<div class="svc-inc-grid">%s</div></section>
+  <section>%s<div class="svc-steps">%s</div></section>
+  <section>%s%s<div class="proj-gap"></div>%s%s</section>
+  %s
+  <section id="quote">%s</section>
+  <section>%s<div class="rel-grid">%s</div></section>
+</main>
+</div>""" % (
+        esc(p["name"]), esc(p["h1"]), esc(p["intro"]), chips_(p["tech"][:4]), live,
+        '<figure class="proj-shot">%s</figure>' % image.group(0) if image else "",
+        head_("THE PROBLEM", "Ye kis pareshani ko hal karta hai."), esc(p["problem"]), extra,
+        head_("FEATURES", "Isme kya-kya hai."), cards_(p["features"]),
+        head_("HOW IT WORKS", "Kaise kaam karta hai."),
+        "".join('<div class="svc-step"><h4>%s</h4><p>%s</p></div>' % (esc(h), esc(t)) for h, t in p["steps"]),
+        head_("WHO IT IS FOR", "Kiske kaam ka hai."), chips_(p["audience"]),
+        head_("TECHNOLOGY", "Kisse bana hai."), chips_(p["tech"]),
+        faq_section(p["faq"]),
+        quote_form(p["service"], "%s jaisa solution chahiye." % p["name"]),
+        head_("MORE PROJECTS", "Aur projects."), near)
+    work = {"@type": "CreativeWork", "name": p["name"], "headline": p["h1"], "description": p["desc"], "url": SITE + path,
+            "creator": {"@id": SITE + "/#org"}, "keywords": ", ".join(p["tech"])}
+    render(path, p["title"] + " | " + BRAND, p["desc"], body_, [work, faq_schema(p["faq"])],
+           crumbs=[home_crumb, ("Projects", "/projects/"), (p["name"], path)])
+    return path
+
+
+project_urls = [project_page(i, p) for i, p in enumerate(DETAILS)]
+
 render("/about/", "About Us — Sagar Singh, Aniket Srivastava & Team | " + BRAND,
        "Meet CLOUDBROTHERSTECH: Founder & CEO Sagar Singh, Managing Director Aniket Srivastava and our management and marketing team in Jhansi.",
        promote_h1(pages["about"]), [], crumbs=[home_crumb, ("About", "/about/")])
@@ -389,7 +454,7 @@ render("/404.html", "Page not found | " + BRAND, "This page does not exist.",
        [], noindex=True)
 
 today = datetime.date.today().isoformat()
-urls = ["/", "/projects/", "/about/", "/contact/"] + [v[0] for v in SERVICES.values()] + ["/privacy/"]
+urls = ["/", "/projects/", "/about/", "/contact/"] + project_urls + [v[0] for v in SERVICES.values()] + ["/privacy/"]
 (OUT / "cloudbrotherstech-in-sitemap.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + "".join("  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n" % (SITE, u, today) for u in urls)
