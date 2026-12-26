@@ -303,3 +303,11 @@ a:focus-visible,button:focus-visible{ outline:3px solid var(--violet); outline-o
 @media (max-width:480px){ .cat-card .cat-media{ margin:0 -24px 22px; } .cat-card{ padding-top:0; } }
 .svc-detail-hero > .art-panel{ align-self:start; margin-top:56px; }
 @media (max-width:880px){ .svc-detail-hero > .art-panel{ margin-top:0; } }
+
+/* extra life inside the banners */
+.art .a-eye{ animation:aEye 4.2s infinite; }
+.art .a-beam{ animation:aBeam 3.6s ease-in-out infinite; }
+.art .a-sway{ transform-origin:bottom; animation:aSway 5s ease-in-out infinite; }
+@keyframes aEye{ 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
+@keyframes aBeam{ 0%,100%{ opacity:.25;} 50%{ opacity:1;} }
+@keyframes aSway{ 0%,100%{ rotate:-2.5deg;} 50%{ rotate:2.5deg;} }
