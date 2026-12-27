@@ -14,6 +14,7 @@ TILE = [("#A855F7", "#6D28D9"), ("#3DA8FF", "#1148C9"), ("#34D399", "#0E8F5E"), 
 
 # 24x24 line icons
 ICON = {
+    "pin": '<path d="M12 21s-7-6.500-7-12a7 7 0 0 1 14 0c0 5.500-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
     "headset": '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20c0 1.5-2 2.5-6 2.5"/>',
     "chat": '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.7-5A8 8 0 1 1 21 12Z"/><path d="M9 12h.01M13 12h.01M17 12h.01"/>',
     "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
@@ -22,6 +23,9 @@ ICON = {
     "shield": '<path d="M12 3 4.5 6v6c0 4.6 3.2 7.8 7.5 9 4.3-1.2 7.5-4.4 7.5-9V6z"/><path d="m8.8 12 2.3 2.3 4.2-4.4"/>',
     "laptop": '<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 19h19l-2-4h-15z"/>',
     "cap": '<path d="m12 5 10 4-10 4L2 9z"/><path d="M6 11.5V16c3.5 2.6 8.500 2.6 12 0v-4.5M22 9v5"/>',
+    "wifi": '<path d="M2.5 9a15 15 0 0 1 19 0M6 13a10 10 0 0 1 12 0M9.5 16.5a5 5 0 0 1 5 0"/><path d="M12 20h.01"/>',
+    "camera": '<path d="M3 7h13l5 3v6H3z"/><circle cx="9" cy="11.500" r="2.3"/><path d="M8 16v4h8"/>',
+    "printer": '<path d="M7 9V3h10v6M7 18H4v-8h16v8h-3"/><path d="M7 14h10v7H7z"/>',
 }
 
 
@@ -209,6 +213,8 @@ def human(art, x, y, s, shirt, skin="a", hair="#2B1B12", style="short", pose="do
     out.extend(front)
     if "wrench" in wear:
         out.append(line("M47 -100l10 34", "#8FA1C7", 8) + line("M52 -62a9 9 0 1 0 14 -5", "#8FA1C7", 6))
+    if "toolbox" in wear:
+        out.append(line("M36 -96q11 -16 24 0", "#14213F", 5) + rect(26, -92, 46, 32, 6, art.grad("#FFB04A", "#F0641E")) + rect(26, -80, 46, 5, 0, "#C2500F") + rect(44, -84, 10, 12, 3, "#FFE1B8"))
     if "mop" in wear:
         out.append(line("M49 -150L56 -12", "#B98A55", 6) + path("M40 -14h32l4 14h-40z", art.grad("#BFE3FF", "#6FB6FF")))
     shade = oval(x, y, 44 * s, 8 * s, "#1B2A55", ' opacity=".18"') if legs else ""
@@ -310,4 +316,44 @@ def manpower():
     return a.svg("Manpower supply: security guard, calling agent, office executive, housekeeping staff and technician standing as one team")
 
 
-ART = {"bpo": bpo(), "manpower": manpower()}
+def doorstep():
+    a = Art("dr")
+    backdrop(a)
+    platform(a)
+    # the house or shop being visited
+    a.add(rect(664, 206, 204, 214, 8, a.grad("#FFFFFF", "#D6E2FF")))
+    a.add(path("M646 214L766 134L886 214q4 8 -6 8H652q-10 0 -6 -8z", a.grad("#5B7FE0", "#2A45A8")) + line("M656 214L766 141L876 214", "#8FB0FF", 4))
+    a.add(oval(766, 186, 15, 15, "#fff") + icon("people", 755, 175, 22, "#2A45A8"))
+    for x in (678, 822):
+        a.add(rect(x, 252, 34, 44, 6, a.grad("#BFE3FF", "#6FB6FF"), ' stroke="#fff" stroke-width="4"') + line("M%d 252v44M%d 274h34" % (x + 17, x), "#fff", 3))
+    a.add(rect(718, 262, 86, 158, 8, a.grad("#FFE7B0", "#FFB95C")) + rect(718, 262, 86, 158, 8, "none", ' stroke="#2A45A8" stroke-width="5"'))
+    a.add(human(a, 760, 420, .6, ("#B794FF", "#6D28D9"), "b", "#3A2016", "long", "wave", legs=True, delay=-1.3))
+    a.add(path("M804 262l28 12v134l-28 12z", a.grad("#4A67C4", "#2A45A8")) + oval(825, 346, 3.5, 3.5, "#FFC83D"))
+    a.add(rect(712, 420, 98, 9, 3, "#9DB4EC"))
+    # service van
+    van = (rect(408, 334, 98, 70, 12, a.grad("#FFFFFF", "#D6E2FF"), ' stroke="#B9C9F5"') + path("M506 352h22q8 0 13 8l9 16v28h-44z", a.grad("#4FA8FF", "#1148C9"))
+           + path("M511 358h15q4 0 7 4l7 13h-29z", "#D9EEFF") + rect(408, 380, 98, 12, 0, a.grad("#A855F7", "#00B4FF", 1, 0))
+           + text(457, 370, "IT VAN", 17, "#1148C9", 700, "middle", family=HEAD) + oval(547, 392, 3.5, 5, "#FFD15C", ' class="a-blink"'))
+    a.add(moving("breathe", -.5, van))
+    for x in (434, 522):
+        a.add(oval(x, 406, 15, 15, "#14213F") + oval(x, 406, 6, 6, "#C9D6F5"))
+    # technician arriving with the tool box
+    a.add(human(a, 606, 440, 1.14, ("#4FA8FF", "#1148C9"), "a", "#2B1B12", "short", "down", ("cap", "id", "toolbox"), delay=-.4))
+    # route to the door
+    route = "M470 326C486 232 560 214 606 214S724 226 760 258"
+    a.add(path(route, "none", ' class="a-ring" stroke="#6D28D9" stroke-opacity=".5" stroke-width="2.5" stroke-dasharray="6 10"'))
+    a.add('<circle r="6" fill="#FF8A3D"><animateMotion dur="3.4s" repeatCount="indefinite" path="%s"/></circle>' % route)
+    pin = path("M606 150c-12 -15 -22 -26 -22 -39a22 22 0 0 1 44 0c0 13 -10 24 -22 39z", a.grad("#FF8A3D", "#E5484D")) + oval(606, 110, 9, 9, "#fff")
+    a.add(moving("float", -1, pin))
+    plant(a, 868, 444, .72, -1)
+    a.add(chip(a, 404, 36, 150, "pin", "Ghar par", "Home visit", TILE[2], 0))
+    a.add(chip(a, 708, 34, 166, "doc", "Office / Shop", "Business visit", TILE[1], -1.5))
+    headline(a, "pin", "Door-to-Door IT Services", "IT Help,", "At Your Door.",
+             ["Computer, network, CCTV ya software:", "engineer aapke ghar, shop ya office", "tak aata hai."],
+             ["Ghar, shop aur office visit", "Ek hi team, saare IT kaam", "Online request, phir visit"])
+    tiles(a, [("laptop", "Computer & Laptop", "Setup & troubleshooting"), ("wifi", "Wi-Fi & Network", "Router, LAN, security"),
+              ("camera", "CCTV Camera", "Install & remote view"), ("printer", "Software & Printer", "Install & configure")])
+    return a.svg("Door-to-door IT services: an engineer with a tool box arriving at a customer's door, with a service van")
+
+
+ART = {"bpo": bpo(), "manpower": manpower(), "doorstep": doorstep()}

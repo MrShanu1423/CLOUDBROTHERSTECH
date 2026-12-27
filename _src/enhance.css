@@ -311,3 +311,18 @@ a:focus-visible,button:focus-visible{ outline:3px solid var(--violet); outline-o
 @keyframes aEye{ 0%,93%,100%{ transform:scaleY(1);} 96%{ transform:scaleY(.1);} }
 @keyframes aBeam{ 0%,100%{ opacity:.25;} 50%{ opacity:1;} }
 @keyframes aSway{ 0%,100%{ rotate:-2.5deg;} 50%{ rotate:2.5deg;} }
+
+/* door-to-door service */
+.door-badge{ display:inline-flex; align-items:center; gap:10px; margin-bottom:18px; padding:9px 16px; border-radius:999px; font-size:13.5px; line-height:1.4; border:1.5px solid var(--gold); background:rgba(255,138,61,.12); color:var(--white); animation:doorPulse 2.2s ease-out infinite; }
+.door-badge i{ font-style:normal; color:var(--gold); transition:translate .25s; }
+.door-badge:hover i{ translate:4px 0; }
+@keyframes doorPulse{ 0%{ box-shadow:0 0 0 0 rgba(255,138,61,.45);} 70%,100%{ box-shadow:0 0 0 12px rgba(255,138,61,0);} }
+.door-art{ display:block; max-width:980px; margin:0 auto; }
+.door-list{ max-width:980px; margin:22px auto 0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.door-list li{ padding:13px 16px; border-radius:14px; border:1px solid var(--line); background:var(--navy-2); font-weight:600; font-size:14px; }
+@media (max-width:640px){ .door-list{ grid-template-columns:1fr 1fr; gap:8px; } .door-list li{ font-size:12.5px; padding:11px 12px; } .door-badge{ font-size:12px; } }
+@media (prefers-reduced-motion:reduce){ .door-badge{ animation:none !important; } }
+
+/* a long word such as the brand name must still wrap on very narrow phones */
+cbt-w.w{ max-width:100%; overflow-wrap:anywhere; }
+@media (max-width:360px){ .page-intro h1{ font-size:24px; } }

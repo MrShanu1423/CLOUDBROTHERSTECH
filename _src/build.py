@@ -35,6 +35,12 @@ MAP_URL = "https://www.google.com/maps/search/?api=1&query=Sadar+Bazar+Near+Khat
 
 # key: (url, schema name, <title>, meta description, [(question, answer)])
 SERVICES = {
+    "svc-doorstep": ("/services/door-to-door-it-services/", "Door-to-Door IT Services",
+        "Door to Door IT Services in Jhansi",
+        "Door-to-door IT service in Jhansi: computer and laptop, Wi-Fi, CCTV, printer and software work at your home, shop or office. Request a visit.",
+        [("Door-to-door service kahan milti hai?", "Jhansi aur aas-paas ke ilakon mein. Doosre sheher ke liye form mein apna sheher likhiye, team bata degi."),
+         ("Ghar ke ek computer ke liye bhi aayenge?", "Haan, ghar, shop aur office, chhota ya bada kaam, request bhej sakte hain."),
+         ("Visit ka charge kitna hai?", "Charge kaam aur jagah par depend karta hai. Request bhejiye, team callback par visit se pehle bata degi.")]),
     "svc-cloud": ("/services/cloud-server-setup/", "Cloud Server Supply & Setup",
         "Cloud Server Setup in Jhansi & Pan-India",
         "Cloud server sourcing, configuration, migration and 24×7 monitoring with 99.99% uptime SLA. Jhansi-based team serving businesses across India.",
@@ -196,7 +202,7 @@ def quote_form(selected="", message=""):
       <div class="eyebrow">FREE QUOTE</div>
       <h2>Apni zaroorat bataiye, hum call karenge.</h2>
       <p>Chhota form bhariye. Hamari team aapse baat karke solution, timeline aur price batayegi.</p>
-      <ul class="quote-points"><li>Free consultation</li><li>Jhansi se poore India mein service</li><li>Udyam registered business</li></ul>
+      <ul class="quote-points"><li>Free consultation</li><li>Door-to-door IT service (Jhansi aur aas-paas)</li><li>Jhansi se poore India mein service</li><li>Udyam registered business</li></ul>
       <p class="quote-mail">Email: <a href="mailto:support@cloudbrotherstech.in">support@cloudbrotherstech.in</a></p>
     </div>
     <form class="quote-form" novalidate>
@@ -337,7 +343,7 @@ faqs = [(text_of(q), text_of(a)) for q, a in re.findall(
     r'class="pv-q"[^>]*><span>(.*?)</span>.*?<div class="pv-a"><p>(.*?)</p>', home, re.S)]
 home = home.replace("<!--FEATURED-->", featured_html).replace("<!--QUOTE_FORM-->", quote_form())
 render("/", "CLOUDBROTHERSTECH — IT, CCTV & Automation Company, Jhansi",
-       "CLOUDBROTHERSTECH, Jhansi: cloud servers, CCTV, network security, billing software, automation, websites and more, pan-India. Founded by Sagar Singh. Get a free quote.",
+       "CLOUDBROTHERSTECH, Jhansi: door-to-door IT service, CCTV, network security, cloud servers, billing software and websites. Founded by Sagar Singh.",
        home, [faq_schema(faqs)], home=True)
 
 # ---------- services ----------
@@ -345,8 +351,9 @@ home_crumb = ("Home", "/")
 for key, (path, name, title, desc, items) in SERVICES.items():
     page = promote_h1(pages[key])
     page = append_in_main(page, faq_section(items) + '<section id="quote">' + quote_form(name) + "</section>" + related(key))
+    area = {"@type": "City", "name": "Jhansi"} if key == "svc-doorstep" else "IN"
     service = {"@type": "Service", "name": name, "serviceType": name, "description": desc, "url": SITE + path,
-               "provider": {"@id": SITE + "/#org"}, "areaServed": "IN"}
+               "provider": {"@id": SITE + "/#org"}, "areaServed": area}
     render(path, title + " | " + BRAND, desc, page, [service, faq_schema(items)], crumbs=[home_crumb, (name, path)])
 
 # ---------- projects, about, contact, privacy, 404 ----------
@@ -436,6 +443,7 @@ contact_page = """<div id="page-contact" class="page">
       <div class="eyebrow">CONTACT</div>
       <h1>Contact CLOUDBROTHERSTECH, Jhansi.</h1>
       <p>Sadar Bazar, Near Khatu Shyam Temple, Jhansi – 284001, Uttar Pradesh. Support 24×7.</p>
+      <p><a href="/services/door-to-door-it-services/">🚪 <b>Door-to-door IT service:</b> engineer aapke ghar ya office aata hai →</a></p>
     </div>
     <p class="center-row"><a class="cta-btn" href="mailto:support@cloudbrotherstech.in">✉️ support@cloudbrotherstech.in</a>
     <a class="cta-ghost" href="%s" target="_blank" rel="noopener">📍 Open in Google Maps</a></p>
