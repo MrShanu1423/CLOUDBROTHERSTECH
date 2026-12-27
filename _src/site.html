@@ -272,7 +272,6 @@
   }
   #theme-toggle{width:40px;height:40px;flex-shrink:0;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .25s,box-shadow .25s,border-color .25s}
   #theme-toggle:hover{transform:rotate(18deg) scale(1.1);border-color:var(--violet)}
-  .lightning{display:none}
   .mobile-toggle svg{ width:20px; height:20px; display:block; }
   .mobile-toggle .icon-close{ display:none; }
   .mobile-toggle.open .icon-open{ display:none; }
@@ -1046,33 +1045,13 @@ body, .bg-field, .svc-card, .svc-inc-card, .team-card, .founder-quote-card, .gal
 :root[data-theme="dark"] .ft-line{background:linear-gradient(90deg,transparent,#3DA8FF,#E8EAEE,#2F86E0,transparent);background-size:200% 100%;box-shadow:0 0 16px rgba(61,168,255,.6)}
 :root[data-theme="dark"] .ft-addr{background:linear-gradient(160deg,rgba(61,168,255,.08),rgba(201,206,214,.06))}
 
-/* ⚡ LIGHTNING (JS adds the .lightning layer) — realistic: storm clouds up top,
-   randomized jagged bolt + branch that strikes a different spot every time */
-:root[data-theme="dark"] .lightning{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.lightning svg{position:absolute;inset:0;width:100%;height:100%}
-.storm-clouds{position:absolute;top:0;left:0;width:100%;height:260px;pointer-events:none}
-.storm-clouds svg{position:absolute;top:-30px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));animation:cloud-drift 60s ease-in-out infinite alternate}
-.storm-clouds svg.c2{animation-duration:80s;animation-delay:-20s}
-.storm-clouds svg.c3{animation-duration:70s;animation-delay:-40s}
-@keyframes cloud-drift{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
-.cloud-glow{transition:opacity .15s ease}
-.bolt-path{fill:none;stroke:#BFE4FF;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;
-  filter:drop-shadow(0 0 6px #3DA8FF) drop-shadow(0 0 20px rgba(61,168,255,.85)) drop-shadow(0 0 46px rgba(61,168,255,.55))}
-.bolt-branch{fill:none;stroke:#8ED1FF;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;opacity:.75;
-  filter:drop-shadow(0 0 10px rgba(61,168,255,.7))}
-.bolt-svg{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0}
-.bolt-svg.flash{animation:boltFlash .9s ease-out}
-@keyframes boltFlash{0%{opacity:0}6%{opacity:1}11%{opacity:.15}15%{opacity:1}24%{opacity:.25}32%{opacity:.8}50%{opacity:0}100%{opacity:0}}
-/* site-wide flash: a separate, high layer so the strike's glow reaches over
-   cards, the footer, everything — not just the gaps in the background */
-#site-flash{display:none}
-:root[data-theme="dark"] #site-flash{
-  display:block;position:fixed;inset:0;z-index:150;opacity:0;pointer-events:none;mix-blend-mode:screen;
-  background:radial-gradient(1400px 900px at var(--bx,50%) 0%,rgba(130,195,255,.22),rgba(80,150,255,.07) 45%,transparent 72%);
-}
-:root[data-theme="dark"] #site-flash.flash{animation:flashBg .9s ease-out}
-@keyframes flashBg{0%{opacity:0}6%{opacity:1}11%{opacity:.18}15%{opacity:.9}32%{opacity:.26}55%{opacity:0}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.bolt-svg,#site-flash,.storm-clouds svg{animation:none !important}}
+/* storm sky (storm.js) */
+#storm,#site-flash{display:none}
+:root[data-theme="dark"] #storm{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#storm canvas{position:absolute;inset:0;width:100%;height:100%}
+#storm canvas.storm-sky{bottom:auto;height:64%}
+:root[data-theme="dark"] #site-flash{display:block;position:fixed;inset:0;z-index:150;opacity:0;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(900px circle at var(--fx,50%) var(--fy,0),rgba(150,200,255,.24),rgba(80,140,255,.07) 45%,transparent 72%)}
 :root[data-theme="dark"] .boot-bar{background:rgba(255,255,255,.14)}
 :root[data-theme="dark"] .boot-bar span{box-shadow:0 0 12px rgba(61,168,255,.8)}
 
@@ -1099,27 +1078,6 @@ body, .bg-field, .svc-card, .svc-inc-card, .team-card, .founder-quote-card, .gal
     linear-gradient(180deg,#262A31,#1F2227 60%,#242830);
   background-size:140% 140%;
 }
-
-/* ☁️ soft drifting clouds (CSS only) */
-:root[data-theme="dark"] .lightning::before,
-:root[data-theme="dark"] .lightning::after{content:"";position:absolute;inset:-15%;z-index:-1;pointer-events:none}
-:root[data-theme="dark"] .lightning::before{
-  background:
-    radial-gradient(520px 230px at 12% 16%, rgba(225,230,240,.15), transparent 70%),
-    radial-gradient(620px 260px at 80% 10%, rgba(225,230,240,.12), transparent 70%),
-    radial-gradient(560px 240px at 22% 82%, rgba(225,230,240,.10), transparent 70%);
-  animation:cloudA 70s ease-in-out infinite alternate;
-}
-:root[data-theme="dark"] .lightning::after{
-  background:
-    radial-gradient(600px 250px at 60% 48%, rgba(61,168,255,.07), transparent 70%),
-    radial-gradient(480px 220px at 90% 80%, rgba(225,230,240,.10), transparent 70%),
-    radial-gradient(500px 230px at 40% 30%, rgba(225,230,240,.08), transparent 70%);
-  animation:cloudB 95s ease-in-out infinite alternate;
-}
-@keyframes cloudA{from{transform:translate3d(-4%,0,0)}to{transform:translate3d(5%,3%,0)}}
-@keyframes cloudB{from{transform:translate3d(4%,2%,0)}to{transform:translate3d(-5%,-2%,0)}}
-
 
 /* floating UI */
 :root[data-theme="dark"] .nav-drop-panel{background:#2B2F37}
@@ -3704,103 +3662,7 @@ const SHEET_CONFIGURED = SHEET_WEBHOOK_URL && SHEET_WEBHOOK_URL.indexOf('PASTE_'
   const btn = document.getElementById('theme-toggle');
   const meta = document.querySelector('meta[name="theme-color"]');
 
-  // lightning layer, inserted right after .bg-field so content stays above it.
-  // Real storm clouds up top + a JS-generated jagged bolt (different path and
-  // strike position every single flash, with a forked branch) instead of a
-  // fixed shape looping on the same line.
-  const lt = document.createElement('div');
-  lt.className = 'lightning';
-  const cloudSvg = (cls, x) =>
-    `<svg class="${cls}" x="${x}" viewBox="0 0 240 100" width="320" height="140">
-       <g fill="#262B36">
-         <ellipse cx="60" cy="62" rx="52" ry="30"/>
-         <ellipse cx="108" cy="46" rx="44" ry="36"/>
-         <ellipse cx="160" cy="60" rx="48" ry="29"/>
-         <ellipse cx="128" cy="70" rx="68" ry="24"/>
-       </g>
-       <g class="cloud-glow" fill="#3DA8FF" opacity="0">
-         <ellipse cx="60" cy="62" rx="52" ry="30"/>
-         <ellipse cx="108" cy="46" rx="44" ry="36"/>
-         <ellipse cx="160" cy="60" rx="48" ry="29"/>
-         <ellipse cx="128" cy="70" rx="68" ry="24"/>
-       </g>
-     </svg>`;
-  const BRANCH_COUNT = 6;
-  let branchPaths = '';
-  for(let i=0;i<BRANCH_COUNT;i++) branchPaths += '<path class="bolt-branch" d=""/>';
-  lt.innerHTML =
-    '<div class="storm-clouds">' +
-      cloudSvg('c1', '4%') + cloudSvg('c2', '38%') + cloudSvg('c3', '70%') +
-    '</div>' +
-    '<svg class="bolt-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">' +
-    branchPaths +
-    '<path class="bolt-path" d=""/>' +
-    '</svg>';
   const bg = document.querySelector('.bg-field');
-  if(bg) bg.insertAdjacentElement('afterend', lt);
-
-  // site-wide flash glow, appended directly to body so it sits above cards,
-  // the footer, everything — not trapped behind opaque section backgrounds
-  const siteFlash = document.createElement('div');
-  siteFlash.id = 'site-flash';
-  document.body.appendChild(siteFlash);
-
-  // ---- randomized lightning strike generator ----
-  const boltSvg = lt.querySelector('.bolt-svg');
-  const boltPath = lt.querySelector('.bolt-path');
-  const boltBranchEls = lt.querySelectorAll('.bolt-branch');
-  const cloudGlows = lt.querySelectorAll('.cloud-glow');
-
-  function jaggedPath(xStart, yStart, yEnd, segments, jitter){
-    let x = xStart, y = yStart;
-    let d = 'M' + x.toFixed(1) + ' ' + y.toFixed(1);
-    const step = (yEnd - yStart) / segments;
-    const pts = [[x,y]];
-    for(let i=0;i<segments;i++){
-      y += step;
-      x += (Math.random() - 0.5) * jitter;
-      d += ' L' + x.toFixed(1) + ' ' + y.toFixed(1);
-      pts.push([x,y]);
-    }
-    return { d, pts };
-  }
-
-  function fireBolt(){
-    const xStart = 120 + Math.random() * 760; // keep clear of the very edges
-    const main = jaggedPath(xStart, 50, 600 + Math.random()*260, 11, 42);
-    boltPath.setAttribute('d', main.d);
-
-    // a spray of fractal branches off random points along the main channel —
-    // real lightning forks heavily near the top and thins out, so bias
-    // branch origins toward the upper half and vary their reach/direction.
-    boltBranchEls.forEach(el=>{
-      const bi = 1 + Math.floor(Math.random()*(main.pts.length-3));
-      const [bx, by] = main.pts[bi];
-      const reach = 50 + Math.random()*140;
-      const branch = jaggedPath(bx, by, by + reach, 3 + Math.floor(Math.random()*3), 50 + Math.random()*40);
-      el.setAttribute('d', branch.d);
-      el.style.opacity = (0.35 + Math.random()*0.5).toFixed(2);
-    });
-
-    boltSvg.style.setProperty('--bx', xStart/10 + '%');
-    siteFlash.style.setProperty('--bx', xStart/10 + '%');
-
-    cloudGlows.forEach(g=>{ g.style.transition='none'; g.style.opacity='.9'; requestAnimationFrame(()=>{ g.style.transition='opacity .6s ease'; g.style.opacity='0'; }); });
-
-    boltSvg.classList.remove('flash'); void boltSvg.offsetWidth; boltSvg.classList.add('flash');
-    siteFlash.classList.remove('flash'); void siteFlash.offsetWidth; siteFlash.classList.add('flash');
-
-    // occasional quick double-strike, like real lightning
-    if(Math.random() < 0.3){
-      setTimeout(fireBolt, 180 + Math.random()*120);
-    }
-  }
-  function scheduleLightning(){
-    const delay = 4500 + Math.random()*6000;
-    setTimeout(()=>{ fireBolt(); scheduleLightning(); }, delay);
-  }
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!reduceMotion) scheduleLightning();
 
   // twinkling star field — only visible in dark mode, purely decorative
   const stars = document.createElement('div');

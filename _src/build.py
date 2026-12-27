@@ -140,7 +140,7 @@ for name, svg in ART.items():
 css = re.search(r"<style>(.*?)</style>", source, re.S).group(1) + (SRC / "enhance.css").read_text(encoding="utf-8")
 body = source.split("<body>", 1)[1]
 script_at = body.index("<script>")
-js = body[script_at + 8:body.rindex("</script>")] + (SRC / "enhance.js").read_text(encoding="utf-8")
+js = body[script_at + 8:body.rindex("</script>")] + (SRC / "enhance.js").read_text(encoding="utf-8") + (SRC / "storm.js").read_text(encoding="utf-8")
 markup = re.sub(r"<!-- =+[^>]*=+ -->\s*", "", body[:script_at])
 
 starts = [(m.start(), m.group(1)) for m in re.finditer(r'<div id="page-([\w-]+)" class="page[^"]*">', markup)]
