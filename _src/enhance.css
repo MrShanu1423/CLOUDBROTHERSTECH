@@ -326,3 +326,50 @@ a:focus-visible,button:focus-visible{ outline:3px solid var(--violet); outline-o
 /* a long word such as the brand name must still wrap on very narrow phones */
 cbt-w.w{ max-width:100%; overflow-wrap:anywhere; }
 @media (max-width:360px){ .page-intro h1{ font-size:24px; } }
+
+/* ================= FOUNDER: the king-size card ================= */
+@property --king-angle{ syntax:"<angle>"; inherits:false; initial-value:0deg; }
+.leadership-panel .team-grid{ grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); max-width:860px; margin:0 auto; gap:28px; align-items:center; }
+.team-card.founder-card,.team-card.founder-card:hover{ border:3px solid transparent !important; transform:none;
+  background:linear-gradient(180deg,#FFFDF5,#FFF6DC 55%,#FFFFFF) padding-box,
+             conic-gradient(from var(--king-angle),#B7791F,#FFE9A3,#F6B93B,#8A5A0B,#FFD45C,#FFF3C4,#B7791F) border-box;
+  box-shadow:0 30px 80px rgba(214,150,20,.34), 0 0 0 8px rgba(246,185,59,.12) !important; }
+.team-card.founder-card{ padding:30px 30px 34px; border-radius:30px; isolation:isolate; animation:kingBorder 5s linear infinite, kingGlow 3s ease-in-out infinite; }
+.team-card.founder-card.fx-in{ animation:fxUp .8s cubic-bezier(.22,1,.36,1) backwards; }
+@keyframes kingBorder{ to{ --king-angle:360deg; } }
+@keyframes kingGlow{ 0%,100%{ filter:drop-shadow(0 0 0 rgba(246,185,59,0)); } 50%{ filter:drop-shadow(0 0 22px rgba(246,185,59,.45)); } }
+.king-rays{ position:absolute; z-index:-1; left:50%; top:192px; width:640px; height:640px; margin:-320px 0 0 -320px; border-radius:50%; pointer-events:none;
+  background:repeating-conic-gradient(rgba(246,185,59,.17) 0 8deg, transparent 8deg 20deg);
+  -webkit-mask-image:radial-gradient(closest-side,#000 25%,transparent 75%); mask-image:radial-gradient(closest-side,#000 25%,transparent 75%); animation:kingSpin 40s linear infinite; }
+@keyframes kingSpin{ to{ rotate:360deg; } }
+.king-halo{ position:relative; width:214px; margin:0 auto 20px; padding-top:66px; }
+.king-halo::before{ content:""; position:absolute; left:0; bottom:0; width:214px; height:214px; border-radius:50%;
+  background:conic-gradient(from var(--king-angle),#C77F0A,#FFF1B8,#F6B93B,#A86A00,#FFE08A,#C77F0A); animation:kingBorder 3.5s linear infinite; }
+.founder-card .king-halo .team-avatar{ width:196px; height:196px; margin:0 auto; position:relative; top:-9px; margin-bottom:-9px; border:4px solid #fff; box-sizing:border-box; }
+.founder-card .king-halo .team-avatar::after{ display:none; }
+.king-crown{ position:absolute; z-index:3; top:0; left:50%; width:100px; margin-left:-50px; filter:drop-shadow(0 8px 10px rgba(140,90,0,.4)); animation:crownFloat 3s ease-in-out infinite; }
+@keyframes crownFloat{ 0%,100%{ translate:0 0; rotate:-3deg; } 50%{ translate:0 -8px; rotate:3deg; } }
+.king-spark{ position:absolute; color:#E9A21B; pointer-events:none; animation:sparkle 2.4s ease-in-out infinite; }
+.king-spark.s1{ top:44px; left:13%; font-size:22px; }
+.king-spark.s2{ top:96px; right:11%; font-size:15px; animation-delay:-.7s; }
+.king-spark.s3{ top:226px; left:8%; font-size:13px; animation-delay:-1.4s; }
+.king-spark.s4{ top:250px; right:9%; font-size:24px; animation-delay:-1.9s; }
+@keyframes sparkle{ 0%,100%{ opacity:.2; scale:.6; rotate:0deg; } 50%{ opacity:1; scale:1.2; rotate:90deg; } }
+.founder-card h3{ font-size:clamp(30px,3.4vw,42px); line-height:1.15; margin-bottom:12px; background:linear-gradient(90deg,#7A4B00,#C88A12,#7A4B00); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:kingShine 4s linear infinite; }
+@keyframes kingShine{ to{ background-position:-200% 0; } }
+.founder-card .team-role{ display:inline-flex; align-items:center; gap:8px; padding:10px 22px; border-radius:999px; font-size:15px; font-weight:700; letter-spacing:.12em; color:#3A2400; background:linear-gradient(100deg,#FFE9A3,#F6B93B 55%,#FFD45C); box-shadow:0 10px 24px rgba(214,150,20,.4); }
+.founder-card p{ font-size:15.5px; color:#6B5A37; max-width:360px; margin-left:auto; margin-right:auto; }
+:root[data-theme="dark"] .team-card.founder-card,:root[data-theme="dark"] .team-card.founder-card:hover{
+  background:linear-gradient(180deg,#3A3120,#2D2A27 55%,#272B32) padding-box,
+             conic-gradient(from var(--king-angle),#B7791F,#FFE9A3,#F6B93B,#8A5A0B,#FFD45C,#FFF3C4,#B7791F) border-box; }
+:root[data-theme="dark"] .founder-card h3{ background-image:linear-gradient(90deg,#FFD45C,#FFF6CF,#FFD45C); }
+:root[data-theme="dark"] .founder-card p{ color:#D9CDAE; }
+@media (max-width:760px){
+  .leadership-panel .team-grid{ grid-template-columns:minmax(0,1fr); }
+  .leadership-panel{ padding:28px 14px; }
+  .team-card.founder-card{ padding:24px 18px 28px; }
+}
+@media (prefers-reduced-motion:reduce){
+  .team-card.founder-card,.king-rays,.king-halo::before,.king-crown,.king-spark,.founder-card h3{ animation:none !important; }
+}
+:root[data-theme="dark"] .founder-card .team-role,.founder-card .team-role{ color:#3A2400 !important; text-shadow:none !important; }
