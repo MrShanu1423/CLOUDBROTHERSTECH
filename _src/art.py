@@ -356,4 +356,41 @@ def doorstep():
     return a.svg("Door-to-door IT services: an engineer with a tool box arriving at a customer's door, with a service van")
 
 
-ART = {"bpo": bpo(), "manpower": manpower(), "doorstep": doorstep()}
+def maintenance():
+    a = Art("mt")
+    backdrop(a)
+    platform(a)
+    # server rack being looked after
+    a.add(rect(424, 196, 104, 222, 12, a.grad("#24335E", "#121B38")) + rect(424, 196, 104, 222, 12, "none", ' stroke="#8FB0FF" stroke-width="3"'))
+    for i in range(6):
+        y = 210 + i * 33
+        a.add(rect(435, y, 82, 25, 5, "#31447A") + line("M444 %dh34M444 %dh24" % (y + 9, y + 17), "#6C86C9", 2))
+        a.add(oval(492, y + 12, 3.5, 3.5, "#34D399", ' class="a-blink"') + oval(506, y + 12, 3.5, 3.5, "#FFC83D"))
+    # monitor showing a healthy system
+    a.add(rect(742, 236, 128, 90, 10, "#14213F") + rect(749, 243, 114, 76, 5, a.grad("#EAF3FF", "#C9DBFF")))
+    a.add(line("M756 290h18l8-22 12 36 10-26 8 12h42", "#16A34A", 3.5) + rect(798, 326, 16, 22, 0, "#9DB4EC") + rect(776, 346, 60, 8, 4, "#7E97D6"))
+    a.add(rect(744, 354, 126, 10, 3, a.grad("#7EA2F5", "#3F63CF")) + rect(754, 364, 8, 54, 2, "#5B78C8") + rect(852, 364, 8, 54, 2, "#5B78C8"))
+    # engineers
+    a.add(human(a, 706, 440, .98, ("#B794FF", "#6D28D9"), "b", "#3A2016", "long", "tablet", ("id",), delay=-1.3))
+    a.add(human(a, 590, 440, 1.14, ("#4FA8FF", "#1148C9"), "a", "#2B1B12", "short", "down", ("cap", "id", "toolbox"), delay=-.4))
+    # turning gears
+    def gear(cx, cy, r, color, dur):
+        teeth = "".join('<rect x="%s" y="%s" width="%s" height="%s" rx="2" fill="%s" transform="rotate(%d %s %s)"/>'
+                        % (cx - r * .16, cy - r * 1.3, r * .32, r * .5, color, k * 45, cx, cy) for k in range(8))
+        return ('<g>%s%s%s<animateTransform attributeName="transform" type="rotate" from="0 %s %s" to="%s %s %s" dur="%ss" repeatCount="indefinite"/></g>'
+                % (teeth, oval(cx, cy, r, r, color), oval(cx, cy, r * .42, r * .42, "#fff"), cx, cy, 360 if dur > 0 else -360, cx, cy, abs(dur)))
+    a.add(gear(652, 112, 30, "#6D28D9", 9) + gear(696, 152, 19, "#FF8A3D", -6))
+    badge = oval(806, 164, 34, 34, a.grad("#34D399", "#0E8F5E")) + icon("shield", 786, 144, 40, "#fff")
+    a.add(moving("float", -1, badge))
+    plant(a, 888, 444, .66, -1)
+    a.add(chip(a, 404, 36, 150, "doc", "AMC Plan", "Saal bhar", TILE[2], 0))
+    a.add(chip(a, 708, 34, 166, "pin", "One-time", "Repair visit", TILE[1], -1.5))
+    headline(a, "shield", "IT Service & Maintenance", "Systems Fit,", "Work Smooth.",
+             ["Computer, network, server aur CCTV", "ki dekhbhaal aur repair,", "ek hi team se."],
+             ["Ek baar ki repair ya saalana AMC", "Ghar, shop aur office ke liye", "Jhansi aur aas-paas visit"])
+    tiles(a, [("laptop", "Computer & Laptop", "Repair & upkeep"), ("wifi", "Network & Server", "Check & backup"),
+              ("camera", "CCTV Camera", "Cleaning & checkup"), ("printer", "Software & Printer", "Fix & update")])
+    return a.svg("IT service and maintenance: engineers looking after a server rack and an office computer")
+
+
+ART = {"bpo": bpo(), "manpower": manpower(), "doorstep": doorstep(), "maintenance": maintenance()}

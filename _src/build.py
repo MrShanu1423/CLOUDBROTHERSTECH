@@ -41,6 +41,12 @@ SERVICES = {
         [("Door-to-door service kahan milti hai?", "Jhansi aur aas-paas ke ilakon mein. Doosre sheher ke liye form mein apna sheher likhiye, team bata degi."),
          ("Ghar ke ek computer ke liye bhi aayenge?", "Haan, ghar, shop aur office, chhota ya bada kaam, request bhej sakte hain."),
          ("Visit ka charge kitna hai?", "Charge kaam aur jagah par depend karta hai. Request bhejiye, team callback par visit se pehle bata degi.")]),
+    "svc-amc": ("/services/it-service-maintenance-amc/", "IT Service & Maintenance (AMC)",
+        "Computer & IT AMC Service in Jhansi",
+        "IT service and maintenance in Jhansi: one-time repair or annual maintenance (AMC) for computers, printers, network, servers and CCTV.",
+        [("AMC kya hota hai?", "Annual Maintenance Contract: saal bhar aapke computers, network aur dusre IT devices ki dekhbhaal ek hi team karti hai."),
+         ("Sirf ek baar ki repair bhi ho sakti hai?", "Haan, AMC zaroori nahi. Ek kharaabi ke liye bhi request bhej sakte hain."),
+         ("AMC ka charge kitna hai?", "Devices ki ginti aur kaam par depend karta hai. Request bhejiye, team baat karke quote degi.")]),
     "svc-cloud": ("/services/cloud-server-setup/", "Cloud Server Supply & Setup",
         "Cloud Server Setup in Jhansi & Pan-India",
         "Cloud server sourcing, configuration, migration and 24×7 monitoring with 99.99% uptime SLA. Jhansi-based team serving businesses across India.",
@@ -343,7 +349,7 @@ faqs = [(text_of(q), text_of(a)) for q, a in re.findall(
     r'class="pv-q"[^>]*><span>(.*?)</span>.*?<div class="pv-a"><p>(.*?)</p>', home, re.S)]
 home = home.replace("<!--FEATURED-->", featured_html).replace("<!--QUOTE_FORM-->", quote_form())
 render("/", "CLOUDBROTHERSTECH — IT, CCTV & Automation Company, Jhansi",
-       "CLOUDBROTHERSTECH, Jhansi: door-to-door IT service, CCTV, network security, cloud servers, billing software and websites. Founded by Sagar Singh.",
+       "CLOUDBROTHERSTECH, Jhansi: IT maintenance (AMC), door-to-door support, CCTV, cloud servers, billing software and websites. Founded by Sagar Singh.",
        home, [faq_schema(faqs)], home=True)
 
 # ---------- services ----------
@@ -351,7 +357,7 @@ home_crumb = ("Home", "/")
 for key, (path, name, title, desc, items) in SERVICES.items():
     page = promote_h1(pages[key])
     page = append_in_main(page, faq_section(items) + '<section id="quote">' + quote_form(name) + "</section>" + related(key))
-    area = {"@type": "City", "name": "Jhansi"} if key == "svc-doorstep" else "IN"
+    area = {"@type": "City", "name": "Jhansi"} if key in ("svc-doorstep", "svc-amc") else "IN"
     service = {"@type": "Service", "name": name, "serviceType": name, "description": desc, "url": SITE + path,
                "provider": {"@id": SITE + "/#org"}, "areaServed": area}
     render(path, title + " | " + BRAND, desc, page, [service, faq_schema(items)], crumbs=[home_crumb, (name, path)])

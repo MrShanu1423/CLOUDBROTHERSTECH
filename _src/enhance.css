@@ -333,3 +333,7 @@ cbt-w.w{ max-width:100%; overflow-wrap:anywhere; }
 .leadership-panel .founder-card .team-role{ color:#9A6B00 !important; }
 :root[data-theme="dark"] .leadership-panel .founder-card .team-role{ color:#F2C55C !important; text-shadow:none !important; }
 :root[data-theme="dark"] .leadership-panel .founder-card{ border-color:rgba(242,197,92,.5) !important; box-shadow:0 0 34px rgba(242,197,92,.14) !important; }
+
+/* IT service and maintenance */
+.plan-two{ max-width:980px; margin:22px auto 0; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+@media (max-width:640px){ .plan-two{ grid-template-columns:1fr; } }
