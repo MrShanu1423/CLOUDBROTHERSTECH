@@ -235,3 +235,34 @@
     card.addEventListener('mouseleave', ()=>{ card.style.transform = ''; card.classList.remove('tilting'); });
   });
 })();
+
+// ===== IT maintenance: problem picker, and pause animations off screen =====
+(function(){
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver(list => list.forEach(e => e.target.classList.toggle('mx-live', e.isIntersecting)), {rootMargin:'80px'});
+    document.querySelectorAll('.mx').forEach(el => { el.classList.add('mx-watch'); io.observe(el); });
+  }
+  document.querySelectorAll('.mx-picker').forEach(box => {
+    const chips = [...box.querySelectorAll('.mx-chip')], panels = [...box.querySelectorAll('.mx-panel')];
+    let current = 0, timer = 0, chosen = still;
+    const show = i => {
+      current = i;
+      chips.forEach((c, n) => c.setAttribute('aria-pressed', n === i));
+      panels.forEach((p, n) => p.classList.toggle('on', n === i));
+    };
+    box.classList.add('mx-on');
+    show(0);
+    chips.forEach((c, i) => c.addEventListener('click', () => { chosen = true; clearInterval(timer); show(i); }));
+    // tour the problems until the visitor picks one, touches the panel or looks away
+    if('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if(e.isIntersecting && !chosen) timer = setInterval(() => show((current + 1) % panels.length), 4000);
+    }, {threshold:.3}).observe(box);
+    ['pointerenter', 'focusin'].forEach(type => box.addEventListener(type, () => { chosen = true; clearInterval(timer); }));
+    box.querySelectorAll('.mx-fix').forEach(a => a.addEventListener('click', () => {
+      const field = document.querySelector('.quote-form textarea[name="message"]');
+      if(field) field.value = a.dataset.msg;
+    }));
+  });
+})();
