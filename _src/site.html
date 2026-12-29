@@ -3363,15 +3363,7 @@ const SHEET_CONFIGURED = SHEET_WEBHOOK_URL && SHEET_WEBHOOK_URL.indexOf('PASTE_'
   const sendBtn = document.getElementById('cm-send');
 
   function sendToSheet(payload){
-    if(!SHEET_CONFIGURED) return;
-    try{
-      fetch(SHEET_WEBHOOK_URL, {
-        method: 'POST',
-        mode: 'no-cors', // Apps Script web apps don't return CORS headers by default
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      }).catch(()=>{});
-    }catch(e){}
+    if(SHEET_CONFIGURED) window.cbtSend(payload);        // enhance.js: retries until the sheet takes it
   }
 
   window.cmToggle = function(force){

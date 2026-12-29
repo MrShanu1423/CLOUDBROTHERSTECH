@@ -175,15 +175,7 @@ const SHEET_CONFIGURED = SHEET_WEBHOOK_URL && SHEET_WEBHOOK_URL.indexOf('PASTE_'
   const sendBtn = document.getElementById('cm-send');
 
   function sendToSheet(payload){
-    if(!SHEET_CONFIGURED) return;
-    try{
-      fetch(SHEET_WEBHOOK_URL, {
-        method: 'POST',
-        mode: 'no-cors', // Apps Script web apps don't return CORS headers by default
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      }).catch(()=>{});
-    }catch(e){}
+    if(SHEET_CONFIGURED) window.cbtSend(payload);        // enhance.js: retries until the sheet takes it
   }
 
   window.cmToggle = function(force){
@@ -763,11 +755,65 @@ const SHEET_CONFIGURED = SHEET_WEBHOOK_URL && SHEET_WEBHOOK_URL.indexOf('PASTE_'
     });
   });
 
-  // ---------- quote form -> same Google Sheet as CloudMitra ----------
+  // ---------- sending to the Google Sheet (quote form and CloudMitra) ----------
+  // A lead is kept on the visitor's device until the sheet script answers "ok",
+  // so a network blip cannot lose it. The script matches leads by phone number,
+  // so sending the same one again updates its row instead of adding another.
+  const OUTBOX = 'cbt-outbox', WEEK = 7 * 864e5, sending = new Set();
+  const queued = () => { try{ return JSON.parse(localStorage.getItem(OUTBOX) || '[]'); }catch(e){ return []; } };
+  const keep = list => { try{ localStorage.setItem(OUTBOX, JSON.stringify(list.slice(-10))); }catch(e){} };
+
+  async function post(payload){
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
+    try{
+      // text/plain keeps this a "simple" request, which Apps Script answers with CORS headers
+      const res = await fetch(SHEET_WEBHOOK_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+                                                  body:JSON.stringify(payload), signal:stop.signal});
+      return (await res.json()).status === 'ok';
+    }catch(e){ return false; }
+    finally{ clearTimeout(timer); }
+  }
+
+  async function deliver(item){
+    if(sending.has(item.id)) return false;
+    sending.add(item.id);
+    let ok = false;
+    for(const wait of [0, 1500, 4000]){
+      if(wait) await new Promise(r => setTimeout(r, wait));
+      if((ok = await post(item.payload))) break;
+    }
+    sending.delete(item.id);
+    if(ok){
+      keep(queued().filter(q => q.id !== item.id));
+      dispatchEvent(new CustomEvent('cbt-sent', {detail:item.payload}));
+    }
+    return ok;
+  }
+
+  // resolves true only when the sheet has really taken it
+  window.cbtSend = function(payload){
+    if(payload.type === 'review') return post(payload);          // reviews are append-only: never repeat them
+    const item = {id:Date.now() + '-' + Math.random().toString(36).slice(2), at:Date.now(), payload};
+    keep(queued().filter(q => q.payload.phone !== payload.phone || sending.has(q.id)).concat(item));
+    return deliver(item);
+  };
+
+  function flush(){
+    const fresh = queued().filter(q => Date.now() - q.at < WEEK);
+    keep(fresh);
+    fresh.forEach(deliver);
+  }
+  addEventListener('online', flush);
+  setTimeout(flush, 2500);
+
+  // ---------- quote form ----------
   document.querySelectorAll('.quote-form').forEach(form=>{
     const note = form.querySelector('.form-note');
     const button = form.querySelector('button[type="submit"]');
+    let waiting = null;                                          // phone number not delivered yet
     function say(text, cls){ note.textContent = text; note.className = 'form-note full ' + cls; }
+    function done(){ waiting = null; form.reset(); say('Dhanyavaad! Request bhej di gayi hai, hamari team aapko call karegi.', 'ok'); }
+    addEventListener('cbt-sent', e => { if(waiting && e.detail.phone === waiting) done(); });
     form.addEventListener('submit', async e=>{
       e.preventDefault();
       const f = form.elements;
@@ -784,19 +830,12 @@ const SHEET_CONFIGURED = SHEET_WEBHOOK_URL && SHEET_WEBHOOK_URL.indexOf('PASTE_'
       }
       button.disabled = true;
       say('Bhej rahe hain…', '');
-      try{
-        // Apps Script sends no CORS headers: a resolved request is all we can see.
-        await fetch(SHEET_WEBHOOK_URL, {
-          method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
-          body: JSON.stringify({type:'customer', name, phone, city:f.city.value.trim(), service:f.service.value,
-                                message:f.message.value.trim(), timestamp:new Date().toISOString()})
-        });
-        form.reset();
-        say('Dhanyavaad! Request bhej di gayi hai, hamari team aapko call karegi.', 'ok');
-      }catch(err){
-        say('Request nahi ja payi. Internet check kijiye ya support@cloudbrotherstech.in par mail kijiye.', 'err');
-      }
+      const ok = await window.cbtSend({type:'customer', name, phone, city:f.city.value.trim(), service:f.service.value,
+                                       message:f.message.value.trim(), timestamp:new Date().toISOString()});
       button.disabled = false;
+      if(ok) return done();
+      waiting = phone;
+      say('Abhi bhej nahi paye. Aapki request save kar li hai; internet theek hote hi, ya site dobara kholne par, apne aap chali jayegi. Jaldi ho to support@cloudbrotherstech.in par mail kijiye.', 'err');
     });
   });
 })();
